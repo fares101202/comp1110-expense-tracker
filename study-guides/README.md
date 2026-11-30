@@ -1,14 +1,13 @@
 # Expense tracker study guides
 
-Download your ZIP, extract it, and open START_HERE.txt. Each pack includes
-MY_CODE.py with inline explanations, your three annotated tests, worked
-examples, practice questions and answers, the whole program, and the
-presentation guide.
+The team receives individual study ZIPs privately rather than through this
+public repository. Extract your pack and open START_HERE.txt.
 
-- [Fares](Fares.zip): validation, expense creation, class, and menu.
-- [Areej](Areej.zip): formatting and CSV loading/saving.
-- [Sidney](Sidney.zip): totals and filtering.
+Each pack includes MY_CODE.py with inline explanations, your three annotated
+tests, worked examples, practice questions and answers, the whole program,
+and the presentation guide. Fares focuses on validation and the menu;
+Areej on display and CSV storage; Sidney on totals and filtering.
 
-All packs use the same published code, source ID d4f15a330ebc. The verified
-project at 9e54953 passes 25 tests. Run your three section tests with
-`python -m pytest MY_TESTS.py`; run the complete suite with `python -m pytest`.
+All packs use the published code with source ID d4f15a330ebc. The project
+verified at 9e54953 passes 25 tests. Run your three section tests with
+`python -m pytest MY_TESTS.py`, or the complete suite with `python -m pytest`.
