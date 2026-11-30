@@ -223,3 +223,6 @@ __marimo__/
 /expenses.csv
 /.expenses-*.tmp
 /expenses.csv.tmp
+
+# Individual study packs are sent privately.
+/study-guides/*.zip
