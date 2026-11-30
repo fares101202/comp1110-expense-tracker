@@ -1,36 +1,57 @@
-"""Expense input checks, CSV storage, and readable expense records."""
+"""Track expenses with a menu, a list, and a CSV file."""
 
-import csv
-import os
-import tempfile
-
-
-CATEGORIES = ("Food", "Transport", "School", "Other")
+import csv  # Read and write comma-separated files.
+import os  # Replace a saved file and remove a spare file.
 
 
-def parse_amount(text):
-    """Return positive dollar input as whole cents, or raise ValueError."""
-    whole, decimal_point, fraction = text.strip().partition(".")
-    if not whole.isdecimal():
-        raise ValueError("Enter a positive dollar amount, such as 4.50.")
-    if decimal_point and (not fraction.isdecimal() or len(fraction) > 2):
-        raise ValueError("Use one or two digits after the decimal point.")
-
-    cents = int(whole) * 100
-    if decimal_point:
-        cents += int(fraction.ljust(2, "0"))
-    if cents == 0:
-        raise ValueError("The amount must be greater than zero.")
-    return cents
+CATEGORIES = ("Food", "Transport", "School", "Other")  # Allowed choices.
 
 
-def validate_category(text):
-    """Return a standard category name, or raise ValueError."""
-    choice = text.strip().lower()
-    for category in CATEGORIES:
-        if choice == category.lower():
-            return category
-    raise ValueError("Choose Food, Transport, School, or Other.")
+def parse_amount(text):  # Receive an amount typed as text.
+    """Convert a positive dollar amount to whole cents."""
+    parts = text.strip().split(".")  # Remove outer spaces; split at dots.
+    if len(parts) > 2:  # More than one dot is invalid.
+        raise ValueError("Use an amount like 4.50.")  # Report bad input.
+    if not parts[0].isdecimal():  # The dollars must contain digits only.
+        raise ValueError("Enter positive dollars.")  # Reject signs or words.
+    fraction = "00"  # No dot means zero extra cents.
+    if len(parts) == 2:  # A dot supplied a second part.
+        fraction = parts[1]  # Read the digits after the dot.
+        if not fraction.isdecimal():  # Reject an empty or non-digit part.
+            raise ValueError("Enter cents after the dot.")  # Explain why.
+        if len(fraction) > 2:  # Only two decimal places are allowed.
+            raise ValueError("Use at most two decimal places.")  # Reject it.
+        if len(fraction) == 1:  # For example, .5 means fifty cents.
+            fraction = fraction + "0"  # Turn "5" into "50".
+    cents = int(parts[0]) * 100 + int(fraction)  # Combine dollars and cents.
+    if cents == 0:  # An expense must cost more than zero.
+        raise ValueError("The amount must be above zero.")  # Reject zero.
+    return cents  # Send the integer answer back to the caller.
+
+
+def validate_category(text):  # Receive a category typed as text.
+    """Return a standard category name or reject the input."""
+    choice = text.strip().lower()  # Ignore outer spaces and capital letters.
+    for category in CATEGORIES:  # Check each allowed category.
+        if choice == category.lower():  # Compare both in lowercase.
+            return category  # Return the standard spelling, such as Food.
+    raise ValueError("Choose Food, Transport, School, or Other.")  # No match.
+
+
+def add_expense(expenses, description, category, amount):  # Receive fields.
+    """Validate the fields and append one expense dictionary."""
+    description = description.strip()  # Remove spaces around the description.
+    if description == "":  # A blank description is not useful.
+        raise ValueError("Enter a description.")  # Reject the blank entry.
+    category = validate_category(category)  # Check and standardize the name.
+    cents = parse_amount(amount)  # Convert valid dollars to integer cents.
+    record = {  # Start a dictionary for one expense.
+        "description": description,  # Store what was bought.
+        "category": category,  # Store its standard category.
+        "amount_cents": cents,  # Store its cost as an integer.
+    }  # Finish the dictionary.
+    expenses.append(record)  # Put the checked record at the end of the list.
+    return record  # Let the caller display the new record.
 
 
 def format_expense(expense):  # Receive one expense dictionary.
@@ -101,21 +122,6 @@ def save_expenses(expenses, filename="expenses.csv"):  # Receive list and file.
             os.remove(temporary)  # Remove that spare; leave the old CSV alone.
 
 
-def main():
-    """Let the user try the expense amount and category checks."""
-    print("Expense tracker input check")
-    try:
-        cents = parse_amount(input("Amount in dollars: "))
-        category = validate_category(input("Category: "))
-    except ValueError as error:
-        print(f"Invalid expense: {error}")
-        return
-
-    dollars = cents // 100
-    remainder = cents % 100
-    print(f"Valid expense input: {category} - ${dollars}.{remainder:02d}")
-
-
 def total_spending(expenses):  # Receive the list of expense dictionaries.
     """Add every expense amount and return total cents."""
     total = 0  # Start at zero before the loop, including for an empty list.
@@ -144,5 +150,95 @@ def filter_by_category(expenses, category):  # Receive a list and a category.
     return matches  # Give back the matching list, which may be empty.
 
 
-if __name__ == "__main__":
-    main()
+class ExpenseTracker:  # A class groups this file and its records together.
+    """Keep the filename and list together and coordinate safe additions."""
+
+    def __init__(self, filename="expenses.csv"):  # Run when making a tracker.
+        """Remember the filename and load its saved records."""
+        self.filename = filename  # Store this object's file location.
+        self.expenses = load_expenses(filename)  # Load this object's records.
+
+    def add(self, description, category, amount):  # Add through this tracker.
+        """Accept an addition only after it saves successfully."""
+        updated = self.expenses.copy()  # Try the addition on a separate list.
+        record = add_expense(  # Validate and add to the proposed list.
+            updated, description, category, amount  # Supply list and fields.
+        )  # Keep the new record so the caller can display it.
+        save_expenses(updated, self.filename)  # Save the proposed list first.
+        self.expenses = updated  # Accept the successfully saved list.
+        return record  # Return the accepted record for the menu to display.
+
+
+def main(filename="expenses.csv"):  # Run the program using this data file.
+    """Show the menu and connect input, storage, and summaries."""
+    print("COMP 1110 Expense Tracker")  # Display the program title.
+    try:  # First try to load existing records safely.
+        tracker = ExpenseTracker(filename)  # Make the tracker object.
+    except (OSError, ValueError, UnicodeError) as error:  # Loading failed.
+        print("Cannot open expense data:", error)  # Explain the problem.
+        print("Your file was not changed.")  # Confirm no saving took place.
+        return  # Stop rather than overwrite unreadable data.
+
+    print("Loaded", len(tracker.expenses), "expense(s).")  # Show record count.
+    while True:  # Repeat until an exit or an interruption breaks the loop.
+        print("\n1. Add an expense")  # The newline separates menu rounds.
+        print("2. View all expenses")  # Display the list option.
+        print("3. View total spending")  # Display the overall-total option.
+        print("4. View totals by category")  # Offer category totals.
+        print("5. Filter by category")  # Display the filter option.
+        print("0. Exit")  # Display the exit option.
+        try:  # Handle incorrect input without losing accepted expenses.
+            choice = input("Choose an option: ").strip()  # Read a text choice.
+            if choice == "0":  # The user chose to finish.
+                print("Goodbye. All accepted expenses are saved.")  # Confirm.
+                break  # Stop the repeating menu.
+            elif choice == "1":  # The user wants to enter an expense.
+                print("Categories:", ", ".join(CATEGORIES))  # List choices.
+                description = input("Description: ")  # Ask what was bought.
+                category = input("Category: ")  # Ask its category.
+                amount = input("Amount in dollars: ")  # Read dollars as text.
+                expense = tracker.add(  # Validate and save a new expense.
+                    description, category, amount  # Supply the typed fields.
+                )  # Keep the accepted record for display.
+                print("Saved:", format_expense(expense))  # Show accepted data.
+            elif choice == "2":  # The user wants to view all records.
+                if tracker.expenses == []:  # Check whether the list is empty.
+                    print("No expenses yet.")  # Explain the empty result.
+                for expense in tracker.expenses:  # Visit every saved record.
+                    print(format_expense(expense))  # Show its readable line.
+            elif choice == "3":  # The user wants the overall total.
+                cents = total_spending(tracker.expenses)  # Add all costs.
+                dollars = cents // 100  # Get whole dollars from total cents.
+                remainder = cents % 100  # Get leftover cents.
+                print(f"Total spending: ${dollars}.{remainder:02d}")  # Show.
+            elif choice == "4":  # The user wants one total per category.
+                totals = category_totals(tracker.expenses)  # Calculate them.
+                for category in CATEGORIES:  # Display categories in set order.
+                    cents = totals[category]  # Read this category's total.
+                    dollars = cents // 100  # Whole dollars.
+                    remainder = cents % 100  # Get its remaining cents.
+                    print(f"{category}: ${dollars}.{remainder:02d}")  # Show.
+            elif choice == "5":  # The user wants only one category's records.
+                category = input("Category to view: ")  # Ask which category.
+                matches = filter_by_category(  # Select matching records.
+                    tracker.expenses, category  # Supply list and category.
+                )  # Finish the function call.
+                if matches == []:  # There may be no records in that category.
+                    print("No expenses in that category.")  # No matches.
+                for expense in matches:  # Visit only matching records.
+                    print(format_expense(expense))  # Display each match.
+                cents = total_spending(matches)  # Add only matching costs.
+                dollars = cents // 100  # Whole matching dollars.
+                remainder = cents % 100  # Get its leftover cents.
+                print(f"Filtered total: ${dollars}.{remainder:02d}")  # Show.
+            else:  # No valid menu option matched the input.
+                print("Choose 0, 1, 2, 3, 4, or 5.")  # Ask for a valid choice.
+        except (ValueError, OSError, UnicodeError) as error:  # Bad data.
+            print("Error:", error)  # Show the problem, then repeat the menu.
+        except (EOFError, KeyboardInterrupt):  # End of input or Ctrl+C.
+            print("\nSession ended. Accepted expenses are saved.")  # Explain.
+            break  # Leave the menu without accepting a partial entry.
+
+
+if __name__ == "__main__":  # Only start automatically when running this file.
+    main()  # Call the main function; importing for tests will not start it.
