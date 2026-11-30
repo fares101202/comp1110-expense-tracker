@@ -1,1 +1,3 @@
-pytest
+# The application uses only Python's standard library.
+# pytest is needed for the automated checks.
+pytest>=8,<10
