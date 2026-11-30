@@ -116,12 +116,32 @@ def main():
     print(f"Valid expense input: {category} - ${dollars}.{remainder:02d}")
 
 
-def total_spending(expenses):
-    """Return total spending in whole cents, or zero for no expenses."""
-    total = 0
-    for expense in expenses:
-        total += expense["amount_cents"]
-    return total
+def total_spending(expenses):  # Receive the list of expense dictionaries.
+    """Add every expense amount and return total cents."""
+    total = 0  # Start at zero before the loop, including for an empty list.
+    for expense in expenses:  # Visit each expense once.
+        total = total + expense["amount_cents"]  # Add its cost to the total.
+    return total  # Return after the loop has included every expense.
+
+
+def category_totals(expenses):  # Receive the full expense list.
+    """Return total cents for each of the four categories."""
+    totals = {"Food": 0, "Transport": 0, "School": 0, "Other": 0}  # All zero.
+    for expense in expenses:  # Visit each record.
+        category = expense["category"]  # Find the record's category.
+        cents = expense["amount_cents"]  # Read its cost.
+        totals[category] = totals[category] + cents  # Increase that category.
+    return totals  # Return the dictionary, including categories still at zero.
+
+
+def filter_by_category(expenses, category):  # Receive a list and a category.
+    """Return a new list containing only the chosen category."""
+    category = validate_category(category)  # Standardize or reject the choice.
+    matches = []  # Build a separate list instead of changing the original.
+    for expense in expenses:  # Examine every record.
+        if expense["category"] == category:  # Check whether it matches.
+            matches.append(expense)  # Include that record in the new list.
+    return matches  # Give back the matching list, which may be empty.
 
 
 if __name__ == "__main__":

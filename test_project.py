@@ -101,9 +101,45 @@ def test_save_expenses(tmp_path):  # Use a temporary folder for test data.
     assert not (tmp_path / "expenses.csv.tmp").exists()  # No spare is left.
 
 
-def test_total_spending():
-    """Add exact cents and handle an empty list without special cases."""
-    records = [{"amount_cents": cents} for cents in (450, 200, 300)]
-    assert project.total_spending(records) == 950
-    assert project.total_spending([]) == 0
-    assert project.total_spending([{"amount_cents": 1}]) == 1
+def test_total_spending():  # Test Sidney's overall total.
+    """Add all costs, including an empty list and a one-cent expense."""
+    expenses = [  # Only the amount field is needed by this function.
+        {"amount_cents": 450},  # First amount.
+        {"amount_cents": 200},  # Second amount.
+        {"amount_cents": 300},  # Third amount.
+    ]  # Finish the sample list.
+    assert project.total_spending(expenses) == 950  # 450 + 200 + 300.
+    assert project.total_spending([]) == 0  # An empty list totals zero.
+    assert project.total_spending([{"amount_cents": 1}]) == 1  # One cent.
+
+
+def test_category_totals():  # Test Sidney's separate category totals.
+    """Combine repeated categories and keep unused categories at zero."""
+    expenses = [  # Use two Food expenses and one Transport expense.
+        {"category": "Food", "amount_cents": 450},  # First Food expense.
+        {"category": "Food", "amount_cents": 200},  # Second Food expense.
+        {"category": "Transport", "amount_cents": 300},  # Transport expense.
+    ]  # Finish the example list.
+    totals = project.category_totals(expenses)  # Calculate the dictionary.
+    assert totals["Food"] == 650  # Both Food amounts were combined.
+    assert totals["Transport"] == 300  # Only one Transport amount.
+    assert totals["School"] == 0  # Keep a category without expenses.
+    assert totals["Other"] == 0  # Keep the other unused category too.
+    empty = project.category_totals([])  # Calculate with no records.
+    expected = {"Food": 0, "Transport": 0, "School": 0, "Other": 0}  # Zeros.
+    assert empty == expected  # Every unused category stays at zero.
+
+
+def test_filter_by_category():  # Test Sidney's matching-record selection.
+    """Normalize the choice and keep the original list unchanged."""
+    expenses = [  # Make two records in different categories.
+        {"category": "Food", "amount_cents": 450},  # A matching record.
+        {"category": "Transport", "amount_cents": 300},  # A non-match.
+    ]  # Finish the source list.
+    matches = project.filter_by_category(expenses, " food ")  # Select Food.
+    assert matches == [expenses[0]]  # Only the first record matches.
+    assert project.filter_by_category(expenses, "School") == []  # No matches.
+    assert len(expenses) == 2  # Filtering did not delete original records.
+    assert project.total_spending(expenses) == 750  # The full total is intact.
+    with pytest.raises(ValueError):  # An invalid category should be rejected.
+        project.filter_by_category(expenses, "Travel")  # Try an unknown name.
