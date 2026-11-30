@@ -218,3 +218,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Personal expense data stays on the user's computer.
+/expenses.csv
+/.expenses-*.tmp
+/expenses.csv.tmp
