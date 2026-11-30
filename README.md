@@ -99,9 +99,7 @@ saving; Sidney: overall totals, category totals, and filtering.
 
 ## Study guides
 
-Open your own ZIP and read START_HERE.txt. It contains your annotated section,
-three tests, worked examples, and practice questions with answers.
-
-- [Fares](study-guides/Fares.zip)
-- [Areej](study-guides/Areej.zip)
-- [Sidney](study-guides/Sidney.zip)
+Individual study packs are distributed privately to the team. Each pack has
+START_HERE.txt, MY_CODE.py with inline explanations, three annotated tests,
+worked examples, and practice questions with answers. All three use the
+same published code and include the team presentation guide.
