@@ -1,0 +1,83 @@
+COMP 1110 EXPENSE TRACKER - LIVE PRESENTATION
+Fares, Areej, Sidney
+
+BEFORE YOU PRESENT
+1. Download the final repository. Open a terminal in its folder.
+2. Run: python -m pip install -r requirements.txt
+3. Run: python -m pytest
+   Expected: 25 passed.
+4. Use a separate copy for the demonstration so no personal records appear.
+   If that copy already has expenses.csv, move it elsewhere as a backup.
+5. Run: python project.py
+6. Have the repository and README available. The demo video still needs recording.
+
+0:00-0:30 - FARES - INTRODUCTION
+Say: "We made an expense tracker for everyday student spending. It takes a
+description, category, and amount. We can view records, calculate totals,
+and filter expenses. It saves each accepted entry and reloads it later."
+
+0:30-2:30 - FARES - ENTRY AND VALIDATION
+1. Choose 1. Enter Sandwich, Food, 4.50.
+2. Choose 1. Enter Snack, Food, 2.00.
+3. Choose 1. Enter Bus, Transport, 3.00.
+4. Choose 1. Enter Mistake, Food, -2.
+   Show the error: the negative expense is not added.
+5. Choose 2. Show the three valid records.
+Say: "The amount is stored in whole cents. 4.50 becomes 450. Category
+input ignores capitalization and extra spaces. A blank description,
+unknown category, or invalid amount is rejected before a record is added."
+Show parse_amount, validate_category, and add_expense in project.py.
+
+2:30-4:15 - AREEJ - STORAGE AND THE CLASS
+1. Choose 0 to exit. Run python project.py again.
+2. Point out Loaded 3 expense(s). Choose 2 to show the same records.
+3. Show data/sample_expenses.csv as an example of the three CSV columns.
+Say: "The CSV module handles commas and quotation marks in descriptions.
+A missing file starts an empty tracker. A damaged file stops startup.
+Saving uses a temporary file before replacing the old file. The class
+only accepts a new in-memory list after that save succeeds."
+Show format_expense, load_expenses, save_expenses, and ExpenseTracker.
+
+4:15-5:45 - SIDNEY - TOTALS AND FILTERING
+1. Choose 3. Expected total: $9.50.
+2. Choose 4. Expected Food $6.50, Transport $3.00, School and Other $0.00.
+3. Choose 5. Enter Food. Expected two records and a $6.50 filtered total.
+4. Choose 5. Enter School. Expected no matches and $0.00.
+Say: "The functions add integer cents. Category totals include categories
+with no expenses. Filtering makes a new list and keeps the original list."
+Show total_spending, category_totals, and filter_by_category.
+
+5:45-6:45 - TESTS AND LIMITATIONS - ALL THREE
+Fares: Show python -m pytest and its 25 passing cases.
+Areej: Explain the test that simulates a failed save and checks the old file.
+Sidney: Explain why the sample amounts give 950 cents overall and 650 for Food.
+Fares: "The program is for one user and one currency. It does not edit or
+delete records, track dates, or support two people writing the same file."
+
+6:45-10:00 - QUESTIONS
+Leave this time available for the instructor. Answer in your own words.
+
+PRACTICE QUESTIONS AND SHORT ANSWERS
+Why not use floating point dollars?
+  Integer cents keep additions exact. 450 + 200 + 300 = 950.
+Why a dictionary?
+  Each record has three named fields matching the CSV header.
+Why a class?
+  It keeps a filename and its records together and coordinates safe additions.
+Why keep nine functions outside the class?
+  They can be tested separately and meet the required course structure.
+What happens on bad input?
+  ValueError is caught, an explanation appears, and the menu continues.
+What happens when saving fails?
+  The pending record is rejected; the previous list and saved file remain.
+What happens if expenses.csv is missing or damaged?
+  Missing means an empty list. Damaged or unreadable data stops startup.
+How does filtering affect the total list?
+  It creates a separate list containing only matching records.
+Where are expenses saved?
+  expenses.csv in the current working folder, after every accepted addition.
+What would you add next?
+  Dates or editing, with corresponding validation and tests.
+
+Each member should understand their assigned functions, run the demo, and
+answer follow-up questions. Confirm your assigned presentation slot in Moodle.
