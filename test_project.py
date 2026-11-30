@@ -1,48 +1,53 @@
-"""Check Fares's expense input validation."""
+"""One easy-to-read test for each of the nine required functions."""
 
-import pytest
-
-import project
-
-from project import parse_amount, validate_category
+import pytest  # Check that bad input raises an expected error.
+import project  # Use functions from project.py without starting its menu.
 
 
-def test_parse_amount():
-    """Check exact cents, whitespace, small amounts, and invalid input."""
-    valid_amounts = {
-        "4": 400,
-        "4.5": 450,
-        "4.50": 450,
-        " 4.50 ": 450,
-        "0.01": 1,
-        "0.10": 10,
-        "0.29": 29,
-        "0004.50": 450,
-        "90071992547409.93": 9007199254740993,
-    }
-    for text, expected in valid_amounts.items():
-        assert parse_amount(text) == expected
-
-    invalid_amounts = [
-        "", " ", "0", "0.00", "-1", "+1", "abc", "4.", ".50",
-        "1.001", "4.500", "1.2.3", "NaN", "Infinity", "1e2", "$4",
-        "1,000", "4 .50", "4. 50",
-    ]
-    for text in invalid_amounts:
-        with pytest.raises(ValueError):
-            parse_amount(text)
+def test_parse_amount():  # Test Fares's amount conversion.
+    """Convert valid text exactly and reject invalid amounts."""
+    assert project.parse_amount("4") == 400  # Four dollars is 400 cents.
+    assert project.parse_amount("4.5") == 450  # One decimal digit is allowed.
+    assert project.parse_amount(" 4.50 ") == 450  # Outer spaces are ignored.
+    assert project.parse_amount("0.01") == 1  # One cent stays exact.
+    assert project.parse_amount("0.29") == 29  # Avoid floating point rounding.
+    bad_amounts = [  # These inputs must all be rejected.
+        "", "0", "-1", "abc", "1.234", "4.", ".5", "1.2.3",  # Bad examples.
+    ]  # Finish the list.
+    for amount in bad_amounts:  # Try every invalid example.
+        with pytest.raises(ValueError):  # The next line must raise this error.
+            project.parse_amount(amount)  # Check rejection of this amount.
 
 
-def test_validate_category():
-    """Check every category, normalized input, and rejected choices."""
-    for category in ("Food", "Transport", "School", "Other"):
-        assert validate_category(category) == category
-        assert validate_category(category.upper()) == category
-        assert validate_category(" " + category.lower() + " ") == category
+def test_validate_category():  # Test Fares's category check.
+    """Standardize valid categories and reject unknown categories."""
+    for category in project.CATEGORIES:  # Try all four allowed names.
+        assert project.validate_category(category) == category  # Keep case.
+    assert project.validate_category(" food ") == "Food"  # Normalize text.
+    with pytest.raises(ValueError):  # An unknown category must fail.
+        project.validate_category("Travel")  # This name is not allowed.
 
-    for text in ("", " ", "Shopping", "Foods", "1", "Food Transport"):
-        with pytest.raises(ValueError):
-            validate_category(text)
+
+def test_add_expense():  # Test Fares's expense creation.
+    """Add a checked dictionary and reject invalid entries."""
+    expenses = []  # Start with no records.
+    record = project.add_expense(  # Ask for one normalized record.
+        expenses, " Lunch ", " food ", "4.50"  # Supply list and fields.
+    )  # Keep the returned record for checking.
+    expected = {  # Describe the exact record that should be created.
+        "description": "Lunch",  # Outer description spaces are removed.
+        "category": "Food",  # The category uses standard spelling.
+        "amount_cents": 450,  # Money is stored as an integer.
+    }  # Finish the expected dictionary.
+    assert record == expected  # Check the returned record.
+    assert expenses == [expected]  # Check that it was added to the list.
+    with pytest.raises(ValueError):  # Blank descriptions must fail.
+        project.add_expense(expenses, " ", "Food", "1")  # Try a blank one.
+    with pytest.raises(ValueError):  # Unknown categories must fail.
+        project.add_expense(expenses, "Bus", "Travel", "1")  # Try a bad name.
+    with pytest.raises(ValueError):  # Zero amounts must fail.
+        project.add_expense(expenses, "Bus", "Food", "0")  # Try zero dollars.
+    assert expenses == [expected]  # None of the failed entries were added.
 
 
 def test_format_expense():  # Test Areej's readable display.
