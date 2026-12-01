@@ -1,83 +1,53 @@
-COMP 1110 EXPENSE TRACKER - LIVE PRESENTATION
-Fares, Areej, Sidney
+COMP 1110 EXPENSE TRACKER - WALKTHROUGH AND PAPER EXAM PRACTICE
+Updated December 1, 2026. Fares, Areej and Sidney.
 
-BEFORE YOU PRESENT
-1. Download the final repository. Open a terminal in its folder.
-2. Run: python -m pip install -r requirements.txt
-3. Run: python -m pytest
-   Expected: 25 passed.
-4. Use a separate copy for the demonstration so no personal records appear.
-   If that copy already has expenses.csv, move it elsewhere as a backup.
-5. Run: python project.py
-6. Have the repository and README available. The demo video still needs recording.
+CURRENT ASSESSMENT
+The course's current brief replaces the video with an AI Studio app and
+uses an individual paper exam on your own project functions and tests.
+This file is a practice walkthrough, not an assigned live presentation.
+Final repository and peer assessments: December 8, 11:59 p.m.
+Final exam: December 10, OM1241. Confirm the start time with Quan: his
+syllabus/brief says 10 a.m., while the registrar lists 9 a.m.
 
-0:00-0:30 - FARES - INTRODUCTION
-Say: "We made an expense tracker for everyday student spending. It takes a
-description, category, and amount. We can view records, calculate totals,
-and filter expenses. It saves each accepted entry and reloads it later."
+CHECK THE PROGRAM
+1. Work in a separate copy with no personal expenses.csv.
+2. Install requirements: python -m pip install -r requirements.txt
+3. Run python -m pytest. Expected result: 25 passed.
+4. Run python project.py.
+5. Add Sandwich / Food / 4.50, Snack / Food / 2.00, Bus / Transport / 3.00.
+6. Reject a negative amount, blank description and unknown category.
+7. View the three valid records. Total: $9.50.
+8. Category totals: Food $6.50, Transport $3.00, School and Other $0.00.
+9. Filter Food: two records, $6.50. Filter School: no matches, $0.00.
+10. Exit and reopen. Check the same three records survive.
 
-0:30-2:30 - FARES - ENTRY AND VALIDATION
-1. Choose 1. Enter Sandwich, Food, 4.50.
-2. Choose 1. Enter Snack, Food, 2.00.
-3. Choose 1. Enter Bus, Transport, 3.00.
-4. Choose 1. Enter Mistake, Food, -2.
-   Show the error: the negative expense is not added.
-5. Choose 2. Show the three valid records.
-Say: "The amount is stored in whole cents. 4.50 becomes 450. Category
-input ignores capitalization and extra spaces. A blank description,
-unknown category, or invalid amount is rejected before a record is added."
-Show parse_amount, validate_category, and add_expense in project.py.
+EXPLAIN THE SECTIONS
+Fares: parse_amount, validate_category, add_expense; class/menu integration.
+Areej: format_expense, load_expenses, save_expenses.
+Sidney: total_spending, category_totals, filter_by_category.
+Each person should know how the other sections connect to their functions.
 
-2:30-4:15 - AREEJ - STORAGE AND THE CLASS
-1. Choose 0 to exit. Run python project.py again.
-2. Point out Loaded 3 expense(s). Choose 2 to show the same records.
-3. Show data/sample_expenses.csv as an example of the three CSV columns.
-Say: "The CSV module handles commas and quotation marks in descriptions.
-A missing file starts an empty tracker. A damaged file stops startup.
-Saving uses a temporary file before replacing the old file. The class
-only accepts a new in-memory list after that save succeeds."
-Show format_expense, load_expenses, save_expenses, and ExpenseTracker.
+FOR EACH FUNCTION, ANSWER WITHOUT READING ITS COMMENTS
+What are its inputs and their types? What does it return?
+Does it change a list, print, read a file, or write a file?
+Why is each line present? Trace a valid call and an edge case.
+Which named test checks it? What case is missing?
+What would change if one comparison, loop or return moved?
+Write a small modification, then explain which tests need updating.
 
-4:15-5:45 - SIDNEY - TOTALS AND FILTERING
-1. Choose 3. Expected total: $9.50.
-2. Choose 4. Expected Food $6.50, Transport $3.00, School and Other $0.00.
-3. Choose 5. Enter Food. Expected two records and a $6.50 filtered total.
-4. Choose 5. Enter School. Expected no matches and $0.00.
-Say: "The functions add integer cents. Category totals include categories
-with no expenses. Filtering makes a new list and keeps the original list."
-Show total_spending, category_totals, and filter_by_category.
+IMPORTANT DESIGN QUESTIONS
+Why integer cents? Exact money sums and consistent formatting.
+Why a dictionary? Three named fields matching CSV columns.
+Why a list? Several records, preserved in entry order.
+Why a class? Keep filename and records together and coordinate saving.
+Why copy before adding? Keep the accepted list unchanged if saving fails.
+Is the copy deep? No; existing dictionaries remain shared. This operation
+appends a new record rather than editing the old dictionaries.
+Why a temporary file? Finish writing before replacing the saved CSV.
+What are the limits? One user, one currency, fixed categories and one writer.
 
-5:45-6:45 - TESTS AND LIMITATIONS - ALL THREE
-Fares: Show python -m pytest and its 25 passing cases.
-Areej: Explain the test that simulates a failed save and checks the old file.
-Sidney: Explain why the sample amounts give 950 cents overall and 650 for Food.
-Fares: "The program is for one user and one currency. It does not edit or
-delete records, track dates, or support two people writing the same file."
-
-6:45-10:00 - QUESTIONS
-Leave this time available for the instructor. Answer in your own words.
-
-PRACTICE QUESTIONS AND SHORT ANSWERS
-Why not use floating point dollars?
-  Integer cents keep additions exact. 450 + 200 + 300 = 950.
-Why a dictionary?
-  Each record has three named fields matching the CSV header.
-Why a class?
-  It keeps a filename and its records together and coordinates safe additions.
-Why keep nine functions outside the class?
-  They can be tested separately and meet the required course structure.
-What happens on bad input?
-  ValueError is caught, an explanation appears, and the menu continues.
-What happens when saving fails?
-  The pending record is rejected; the previous list and saved file remain.
-What happens if expenses.csv is missing or damaged?
-  Missing means an empty list. Damaged or unreadable data stops startup.
-How does filtering affect the total list?
-  It creates a separate list containing only matching records.
-Where are expenses saved?
-  expenses.csv in the current working folder, after every accepted addition.
-What would you add next?
-  Dates or editing, with corresponding validation and tests.
-
-Each member should understand their assigned functions, run the demo, and
-answer follow-up questions. Confirm your assigned presentation slot in Moodle.
+BROWSER APP CHECK
+After AI Studio generates it, repeat the same valid and invalid examples.
+Confirm reload persistence, CSV import/export, exact totals and identical
+error messages. Verify the shared link using a non-owner session.
+Keep the app synchronized with any later Python change.
