@@ -1,71 +1,61 @@
 # COMP 1110 Expense Tracker
 
-#### Video demo: recording pending
-#### Team: Fares Hafiz, Areej Moiz, Sidney Mostowy — COMP 1110, Fall 2026
+#### Interactive app: https://aistudio.google.com/apps/9b484556-26b6-4780-9396-7577f986ad46?showPreview=true
+#### Team: Fares Hafiz, Areej Moiz, Sidney Mostowy - COMP 1110, Fall 2026
 #### Repository: https://github.com/fares101202/comp1110-expense-tracker
 
 ## Description
 
-This is a small Python program for keeping track of everyday student expenses.
-Enter a description, category, and dollar amount. The menu lets you add an
-expense, view everything entered, see total spending, see totals by category,
-or show expenses in one category. Categories are Food, Transport, School, and
-Other. Choose 0 to exit.
+This program helps students record small everyday purchases and see where
+their money goes. Enter a description, category and positive dollar amount
+through the text menu. View all expenses, total spending, category totals,
+or expenses in a chosen category. The fixed categories are Food, Transport,
+School and Other.
 
-Each accepted expense is saved immediately. Opening the program again loads
-the saved records, so there is no separate save step to remember. Invalid
-amounts, blank descriptions, and unknown categories produce an explanation
-and return to the menu. A missing file means a new tracker. An unreadable or
-damaged file stops startup so existing data cannot accidentally be overwritten.
+Accepted entries are saved immediately and restored when the program opens
+again. Invalid entries produce an explanation and return to the menu. A
+missing data file starts an empty tracker. Damaged or unreadable data stops
+startup so the program does not replace it with an empty file.
 
 ## The files
 
-`project.py` contains `main`, the `ExpenseTracker` class, and nine separate
-functions. `parse_amount` converts dollars to cents, `validate_category`
-standardizes a category, and `add_expense` creates a validated record.
-`format_expense` produces a readable line. `load_expenses` and `save_expenses`
-handle CSV storage. `total_spending`, `category_totals`, and
-`filter_by_category` produce the summaries.
+`project.py` contains the nine functions below, `ExpenseTracker`, and `main`.
+`test_project.py` has a named test for each assigned function.
+`test_workflow.py` checks complete sessions, reopening, failed saves, damaged
+files and interrupted entries. `expenses.py` preserves the earlier storage
+imports, checked by `test_expenses.py`.
 
-`test_project.py` has nine simple tests, one per assigned function.
-`test_workflow.py` checks complete sessions, saving and reopening, damaged
-files, failed saves, and interrupted entries. `expenses.py` keeps the
-original storage imports working, and `test_expenses.py` checks those imports.
-`requirements.txt` lists pytest for testing; the application itself only uses
-Python's standard library. `data/sample_expenses.csv` contains three invented
-expenses for demonstrations. `PRESENTATION.txt` gives the team a live
-demonstration plan. The program and nine simple tests have inline comments
-explaining each working line. Separate study packs contain each member's
-section, worked examples, and practice questions.
+`requirements.txt` lists pytest; the application uses Python's standard
+library. `data/sample_expenses.csv` contains three invented examples.
+`PRESENTATION.txt` is a practice walkthrough and code-explanation checklist.
+Individual study packs are distributed privately.
 
 ## Design decisions
 
-Each expense is a dictionary with `description`, `category`, and `amount_cents`.
-A list keeps the records in entry order. Dictionaries make the three fields
-easy to read and use the same names as the CSV columns. Money is stored as
-integer cents: $4.50 becomes 450. This avoids floating point rounding during
-addition. Dollar displays use integer division and a two-digit remainder.
+An expense is a dictionary with `description`, `category` and `amount_cents`.
+These names match the CSV columns. A list preserves entry order. Integer
+cents keep money additions exact: $4.50 becomes 450. Formatting uses whole
+dollars and a two-digit cents remainder.
 
-The `ExpenseTracker` class keeps the filename and current records together.
-Its add method works on a copy and saves that copy before accepting it in
-memory. Saving writes a temporary file in the same folder, closes it, and
-replaces the old file. If saving fails, the earlier file and in-memory list
-remain unchanged. CSV handles descriptions containing commas and quotation
-marks without inventing a custom file format.
+The original proposal described an Expense object. The final version uses
+simple record dictionaries and an `ExpenseTracker` class to keep the current
+list and filename together. Its add method updates a separate outer list,
+saves it, then accepts it in memory. Saving validates records before writing
+a temporary file and replacing the previous CSV. Python's CSV module handles
+commas, quotation marks and newlines in descriptions.
 
 ## How to run it
 
-Use Python 3.10 or newer. Open a terminal in this folder:
+Use Python 3.10 or newer, from this folder:
 
 ```text
 python -m pip install -r requirements.txt
 python project.py
 ```
 
-On systems where Python is called `python3`, use that command instead.
-`expenses.csv` is created in the current folder after the first successful
-addition. Personal records are excluded from Git. Start in the project folder
-each time to use the same file.
+Use `python3` where that is the installed command. Choose 0 to exit.
+Accepted entries go into `expenses.csv` in the current working folder.
+Personal expense files are excluded from Git.
 
 ## How to run the tests
 
@@ -74,32 +64,35 @@ python -m pytest test_project.py
 python -m pytest
 ```
 
-The complete suite has 25 passing cases. Tests use temporary folders and do
-not change personal expenses. The sample totals are $9.50 overall, $6.50 for
-Food, and $3.00 for Transport.
+The full suite has 25 passing cases. Tests use temporary data; they do not
+edit personal expenses. The sample totals are $9.50 overall, $6.50 Food and
+$3.00 Transport.
 
 ## Known limitations
 
-This is a single-user tracker for one currency. The spare filename is fixed,
-so only one running copy should write a CSV at a time. It has no dates, budgets,
-editing, deletion, password protection, or support for simultaneous writers.
-Back up important CSV files. The four categories are fixed.
+This is a single-user, single-currency tracker with four categories. It has
+no dates, editing, deletion, budgets or account security. The fixed spare
+filename assumes one writer at a time. Back up important CSV files.
+The browser app saves on the current device/browser. Use CSV export or its
+text alternative to transfer records to Python or another browser.
 
-## Individual responsibilities
+## Individual contributions
 
-The agreed division is Fares: amount validation, category validation, expense
-creation, class, and menu integration; Areej: formatting and CSV loading and
-saving; Sidney: overall totals, category totals, and filtering.
+- **Fares:** `parse_amount`, `validate_category`, `add_expense`, their checks,
+  and `ExpenseTracker`/`main` integration and workflow tests.
+- **Areej:** `format_expense`, `load_expenses`, `save_expenses`, and their tests.
+- **Sidney:** `total_spending`, `category_totals`, `filter_by_category`, and
+  their tests, integrated through pull requests.
 
 ## Sources
 
-- [Course specification](https://tru-cs.github.io/COMP_1110/final-project/): required structure and deliverables.
-- [Python CSV documentation](https://docs.python.org/3/library/csv.html): reading and writing quoted fields.
-- [Python temporary files](https://docs.python.org/3/library/tempfile.html) and [os.replace](https://docs.python.org/3/library/os.html#os.replace): replacing a file after writing.
-
-## Study guides
-
-Individual study packs are distributed privately to the team. Each pack has
-START_HERE.txt, MY_CODE.py with inline explanations, three annotated tests,
-worked examples, and practice questions with answers. All three use the
-same published code and include the team presentation guide.
+- [Course specification](https://tru-cs.github.io/COMP_1110/final-project/):
+  structure and deliverables.
+- [Python CSV documentation](https://docs.python.org/3/library/csv.html) and
+  [os.replace](https://docs.python.org/3/library/os.html#os.replace): CSV
+  handling and replacement after writing.
+- ChatGPT: assistance with planning, Python code revisions, test cases,
+  documentation and explanatory comments.
+- Google AI Studio generated the browser app from project.py. Follow-up
+  prompts added the CSV text input/output alternative and corrected CSV
+  validation to match Python. No generated app source was edited by hand.
